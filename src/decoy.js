@@ -1,4 +1,4 @@
-export default function decoy(text1, text2, maxChars = 15, fontSize = 64) {
+export default function decoy(text1, text2, maxChars = 30, fontSize = 64) {
   let hidden = text1.toUpperCase().trim().replace(/[ \t\r]+/g, " ");
   let decoy = text2.toUpperCase().trim().replace(/[ \t\r]+/g, " ");
 
@@ -69,7 +69,20 @@ export default function decoy(text1, text2, maxChars = 15, fontSize = 64) {
     return finalLines;
   }
 
-  const hiddenLines = wrapText(hidden, maxChars);
+  // Calculate dynamic maxChars: use the max of the longest word length or 10
+  let calculatedMaxChars = maxChars;
+  if (maxChars === 30) {
+    const words = hidden.split(/[\s\n]+/);
+    let maxWordLength = 0;
+    for (const w of words) {
+      if (w.length > maxWordLength) {
+        maxWordLength = w.length;
+      }
+    }
+    calculatedMaxChars = Math.max(maxWordLength, 10);
+  }
+
+  const hiddenLines = wrapText(hidden, calculatedMaxChars);
   const joinedHidden = hiddenLines.join(" ");
   const fullDecoy = buildDecoy(joinedHidden, decoy);
 
@@ -151,17 +164,41 @@ export default function decoy(text1, text2, maxChars = 15, fontSize = 64) {
     const N = hiddenLines.length;
     const baselineOffset = fontSize * 0.15625;
 
-    const viewWidth = Math.max(maxWidth, 100) + PADDING * 2;
-    
+    // Get selected aspect ratio from the DOM dropdown
+    const selectRatio = document.getElementById("select-ratio");
+    const ratioVal = selectRatio ? selectRatio.value : "1:1";
+    let targetRatio = 1.0;
+    if (ratioVal.includes(":")) {
+      const parts = ratioVal.split(":");
+      const w = parseFloat(parts[0]);
+      const h = parseFloat(parts[1]);
+      if (w > 0 && h > 0) {
+        targetRatio = w / h;
+      }
+    }
+
+    const textWidth = Math.max(maxWidth, 100) + PADDING * 2;
     // Scale base height and extra line-break height with font size
     const baseHeight = 200 * (fontSize / 64);
-    const viewHeight = baseHeight + (N - 1) * LINE_HEIGHT;
+    const textHeight = baseHeight + (N - 1) * LINE_HEIGHT;
+
+    let viewWidth = textWidth;
+    let viewHeight = textHeight;
+
+    // Adjust preview bounding box to match selected aspect ratio (letterboxing/pillarboxing)
+    if (textWidth / textHeight > targetRatio) {
+      viewHeight = textWidth / targetRatio;
+    } else {
+      viewWidth = textHeight * targetRatio;
+    }
 
     if (svg) {
       svg.setAttribute("viewBox", `0 0 ${viewWidth} ${viewHeight}`);
-      // Set physical inline size to reflect change on screen, subject to max-width/max-height CSS limits
-      svg.style.width = `${viewWidth}px`;
-      svg.style.height = `${viewHeight}px`;
+      // Keep physical inline preview size fixed to the aspect ratio settings (no jumps when typing)
+      svg.style.width = "100%";
+      svg.style.maxWidth = "480px";
+      svg.style.aspectRatio = ratioVal === "16:9" ? "16/9" : (ratioVal === "4:3" ? "4/3" : "1/1");
+      svg.style.height = "auto";
     }
     if (bg) {
       bg.setAttribute("width", viewWidth);
