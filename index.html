@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decoy Font Generator</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Responsive overrides when viewport height is small (e.g. mobile keyboard open) */
+    @media (max-height: 640px) {
+      body {
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+        gap: 0.5rem !important;
+      }
+      #decoy-svg {
+        max-height: 40dvh !important;
+        width: 100% !important;
+        max-width: 90vw !important;
+      }
+      .panel-container {
+        padding: 0.75rem !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-start pt-6 px-6 pb-6 gap-6">
+
+  <!-- SVG Container (Preview on Top) -->
+  <div class="w-full max-w-4xl flex items-center justify-center">
+    <svg
+      id="decoy-svg"
+      xmlns="http://www.w3.org/2000/svg"
+      preserveAspectRatio="xMidYMid meet"
+      class="max-w-[85vw] max-h-[60vh] drop-shadow-md transition-all duration-200"
+    >
+      <defs>
+        <filter id="decoy-font-blur" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2.8"/>
+          <feComponentTransfer>
+            <feFuncA type="linear" slope="0.8"/>
+          </feComponentTransfer>
+        </filter>
+
+        <text id="decoy-text" x="50%" y="110" text-anchor="middle">
+          PAY DEBTS
+        </text>
+      </defs>
+
+      <rect id="bg" fill="white" rx="12"/>
+
+      <g
+        id="text-group"
+        font-family="Menlo, Consolas, monospace"
+        font-size="64"
+        text-anchor="middle"
+        stroke-linejoin="round"
+        fill="none"
+        stroke="none">
+
+        <use href="#decoy-text" stroke="#8a8a8a" stroke-width="7"/>
+        <use href="#decoy-text" stroke="#ffffff" stroke-width="6"/>
+        <use href="#decoy-text" stroke="#8a8a8a" stroke-width="2.7"/>
+        <use href="#decoy-text" stroke="#ffffff" stroke-width="1.9"/>
+
+        <text
+          id="hidden-text"
+          x="50%"
+          y="110"
+          text-anchor="middle"
+          fill="#000"
+          font-weight="700"
+          filter="url(#decoy-font-blur)">
+          DAY DREAM
+        </text>
+
+      </g>
+    </svg>
+  </div>
+
+  <!-- Inputs Panel (at the bottom) -->
+  <div class="w-full max-w-2xl bg-white p-5 rounded-xl shadow-md flex flex-col gap-4 panel-container">
+    <div class="flex flex-col sm:flex-row gap-4 w-full">
+      <div class="flex-1">
+        <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1" for="input-hidden">Hidden Text (Blurred)</label>
+        <textarea 
+          id="input-hidden" 
+          rows="1"
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 uppercase font-mono resize-none overflow-hidden"
+        ></textarea>
+      </div>
+      <div class="flex-1">
+        <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1" for="input-decoy">Decoy Text (Outlined)</label>
+        <textarea 
+          id="input-decoy" 
+          rows="1"
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 uppercase font-mono resize-none overflow-hidden"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Download Settings Panel Card -->
+  <div class="w-full max-w-2xl bg-white p-5 rounded-xl shadow-md flex flex-col gap-4 panel-container">
+    <h2 class="text-xs font-semibold text-gray-600 uppercase tracking-wider">Download Settings</h2>
+    
+    <div class="flex flex-col sm:flex-row gap-4 w-full">
+      <!-- Aspect Ratio Selection -->
+      <div class="flex-1">
+        <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1" for="select-ratio">Aspect Ratio</label>
+        <select id="select-ratio" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 bg-white">
+          <option value="1:1">1:1 (Square)</option>
+          <option value="4:3">4:3 (Standard)</option>
+          <option value="16:9">16:9 (Widescreen)</option>
+        </select>
+      </div>
+      
+      <!-- Format Selection -->
+      <div class="flex-1">
+        <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1" for="select-format">File Format</label>
+        <select id="select-format" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 bg-white">
+          <option value="png">PNG (High Quality)</option>
+          <option value="jpg">JPG (Smaller Size)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Download Button -->
+    <button 
+      id="btn-download" 
+      class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-lg py-2.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer mt-2"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+      </svg>
+      Download Image
+    </button>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

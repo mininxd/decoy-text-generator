@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Decoy";
+  src: url("./fonts/decoy.ttf") format("truetype");
+}
+
+.decoy-font {
+  font-family: "Decoy", sans-serif;
+  font-size: auto;
+}
+
+@media (max-height: 640px) {
+      body {
+        padding-top: 0.25rem !important;
+        padding-bottom: 0.5rem !important;
+        gap: 0.5rem !important;
+      }
+      #decoy-svg {
+        max-height: 40dvh !important;
+        width: 100% !important;
+        max-width: 90vw !important;
+      }
+      .panel-container {
+        padding: 0.75rem !important;
+      }
+    }
