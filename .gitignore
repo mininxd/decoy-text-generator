@@ -80,7 +80,7 @@ out
 
 # Nuxt.js build / generate output
 .nuxt
-# dist (for github.io)
+dist
 .output
 
 # Gatsby files
