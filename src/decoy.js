@@ -117,7 +117,7 @@ export default function decoy(text1, text2, maxChars = 30, fontSize = 64) {
   // Proportionally scale blur standard deviation
   const blurElement = svg ? svg.querySelector("#feGaussianBlur, feGaussianBlur") : null;
   if (blurElement) {
-    const baseBlur = 2.8;
+    const baseBlur = 2.4;
     const scaledBlur = baseBlur * (fontSize / 64);
     blurElement.setAttribute("stdDeviation", scaledBlur.toFixed(2));
   }
@@ -159,7 +159,7 @@ export default function decoy(text1, text2, maxChars = 30, fontSize = 64) {
       }
     });
 
-    const PADDING = 50;
+    const PADDING = 45;
     const LINE_HEIGHT = fontSize * 1.25;
     const N = hiddenLines.length;
     const baselineOffset = fontSize * 0.15625;
@@ -203,6 +203,7 @@ export default function decoy(text1, text2, maxChars = 30, fontSize = 64) {
     if (bg) {
       bg.setAttribute("width", viewWidth);
       bg.setAttribute("height", viewHeight);
+      bg.setAttribute("fill", "#fff");
     }
 
     const center = viewWidth / 2;

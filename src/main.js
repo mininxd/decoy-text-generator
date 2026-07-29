@@ -13,11 +13,28 @@ const defaultDecoy = randomPair[1];
 const inputHidden = document.getElementById("input-hidden");
 const inputDecoy = document.getElementById("input-decoy");
 const selectRatio = document.getElementById("select-ratio");
+const selectFormat = document.getElementById("select-format");
+const checkTransparent = document.getElementById("check-transparent");
 const btnDownload = document.getElementById("btn-download");
 const btnDownloadFont = document.getElementById("btn-download-font");
 
+const btnToggleAdvanced = document.getElementById("btn-toggle-advanced");
+const panelAdvanced = document.getElementById("panel-advanced");
+const iconAdvancedArrow = document.getElementById("icon-advanced-arrow");
+const sliderMinBreak = document.getElementById("slider-min-break");
+const labelSliderVal = document.getElementById("label-slider-val");
+const checkDisableBreak = document.getElementById("check-disable-break");
+
 if (btnDownloadFont) {
   btnDownloadFont.href = decoyFontUrl;
+}
+
+if (btnToggleAdvanced && panelAdvanced && iconAdvancedArrow) {
+  btnToggleAdvanced.addEventListener("click", () => {
+    panelAdvanced.classList.toggle("hidden");
+    panelAdvanced.classList.toggle("flex");
+    iconAdvancedArrow.classList.toggle("rotate-180");
+  });
 }
 
 // Auto-grow height of textareas based on content
@@ -30,7 +47,17 @@ function autoGrow(element) {
 function update() {
   const hiddenText = inputHidden && inputHidden.value ? inputHidden.value : defaultHidden;
   const decoyText = inputDecoy && inputDecoy.value ? inputDecoy.value : defaultDecoy;
-  decoy(hiddenText, decoyText);
+
+  const disableBreak = checkDisableBreak && checkDisableBreak.checked;
+
+  if (sliderMinBreak) {
+    sliderMinBreak.disabled = disableBreak;
+  }
+
+  const minBreak = sliderMinBreak ? parseInt(sliderMinBreak.value, 10) : 5;
+  const maxChars = disableBreak ? 999999 : minBreak;
+
+  decoy(hiddenText, decoyText, maxChars);
 }
 
 if (inputHidden && inputDecoy) {
@@ -51,16 +78,130 @@ if (selectRatio) {
   selectRatio.addEventListener("change", update);
 }
 
-// Download action to render and download as JPG/PNG in 4K with 0% margin (fully filled and centered)
+if (sliderMinBreak && labelSliderVal) {
+  sliderMinBreak.addEventListener("input", () => {
+    const val = sliderMinBreak.value;
+    labelSliderVal.textContent = val === "5" ? `${val} (default)` : val;
+    update();
+  });
+}
+
+if (checkDisableBreak) {
+  checkDisableBreak.addEventListener("change", update);
+}
+
 if (btnDownload) {
   btnDownload.addEventListener("click", () => {
     const svgElement = document.getElementById("decoy-svg");
     if (!svgElement) return;
 
     const ratio = selectRatio ? selectRatio.value : "1:1";
-    const format = "png";
+    const format = selectFormat ? selectFormat.value : "png";
 
-    // 1. Determine target 4K dimensions based on selected ratio
+    if (format === "svg") {
+      const originalViewBox = svgElement.getAttribute("viewBox");
+      const bgElement = document.getElementById("bg");
+      const originalBgWidth = bgElement ? bgElement.getAttribute("width") : null;
+      const originalBgHeight = bgElement ? bgElement.getAttribute("height") : null;
+
+      const hiddenTextEl = document.getElementById("hidden-text");
+      const decoyTextEl = document.getElementById("decoy-text");
+      let maxWidth = 0;
+      const tspans = hiddenTextEl ? hiddenTextEl.querySelectorAll("tspan") : [];
+      tspans.forEach((tspan) => {
+        const length = tspan.getComputedTextLength();
+        if (length > maxWidth) maxWidth = length;
+      });
+
+      const fontSize = 64;
+      const PADDING = 50;
+      const LINE_HEIGHT = fontSize * 1.25;
+      const N = tspans.length || 1;
+      const baselineOffset = fontSize * 0.15625;
+
+      const rawWidth = Math.max(maxWidth, 100) + PADDING * 2;
+      const rawHeight = 200 * (fontSize / 64) + (N - 1) * LINE_HEIGHT;
+      const rawCenterX = rawWidth / 2;
+      const rawCenterY = rawHeight / 2;
+
+      svgElement.setAttribute("viewBox", `0 0 ${rawWidth} ${rawHeight}`);
+      if (bgElement) {
+        bgElement.setAttribute("width", rawWidth);
+        bgElement.setAttribute("height", rawHeight);
+      }
+
+      const origDecoyCoords = [];
+      if (decoyTextEl) {
+        decoyTextEl.querySelectorAll("tspan").forEach((tspan, index) => {
+          origDecoyCoords.push({ x: tspan.getAttribute("x"), y: tspan.getAttribute("y") });
+          const y = rawCenterY + (index - (N - 1) / 2) * LINE_HEIGHT + baselineOffset;
+          tspan.setAttribute("x", rawCenterX);
+          tspan.setAttribute("y", y);
+        });
+      }
+
+      const origHiddenCoords = [];
+      if (hiddenTextEl) {
+        hiddenTextEl.querySelectorAll("tspan").forEach((tspan, index) => {
+          origHiddenCoords.push({ x: tspan.getAttribute("x"), y: tspan.getAttribute("y") });
+          const y = rawCenterY + (index - (N - 1) / 2) * LINE_HEIGHT + baselineOffset;
+          tspan.setAttribute("x", rawCenterX);
+          tspan.setAttribute("y", y);
+        });
+      }
+
+      const isTransparent = checkTransparent && checkTransparent.checked;
+      if (isTransparent && bgElement) {
+        bgElement.setAttribute("fill", "none");
+      }
+
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgElement);
+
+      if (isTransparent && bgElement) {
+        bgElement.setAttribute("fill", "white");
+      }
+
+      if (originalViewBox) svgElement.setAttribute("viewBox", originalViewBox);
+      if (bgElement && originalBgWidth) bgElement.setAttribute("width", originalBgWidth);
+      if (bgElement && originalBgHeight) bgElement.setAttribute("height", originalBgHeight);
+
+      if (decoyTextEl) {
+        decoyTextEl.querySelectorAll("tspan").forEach((tspan, i) => {
+          if (origDecoyCoords[i]) {
+            tspan.setAttribute("x", origDecoyCoords[i].x);
+            tspan.setAttribute("y", origDecoyCoords[i].y);
+          }
+        });
+      }
+
+      if (hiddenTextEl) {
+        hiddenTextEl.querySelectorAll("tspan").forEach((tspan, i) => {
+          if (origHiddenCoords[i]) {
+            tspan.setAttribute("x", origHiddenCoords[i].x);
+            tspan.setAttribute("y", origHiddenCoords[i].y);
+          }
+        });
+      }
+
+      const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+      const svgUrl = URL.createObjectURL(svgBlob);
+
+      const link = document.createElement("a");
+      const hiddenVal = inputHidden && inputHidden.value ? inputHidden.value : defaultHidden;
+      const cleanFilename = hiddenVal.toLowerCase().replace(/\n/g, "_").replace(/[^a-z0-9_]+/g, "").substring(0, 20);
+      const randomSuffix = Math.random().toString(36).substring(2, 7);
+
+      link.download = `decoy_${cleanFilename}_${randomSuffix}.svg`;
+      link.href = svgUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      URL.revokeObjectURL(svgUrl);
+      return;
+    }
+
     let targetWidth = 3840;
     let targetHeight = 3840;
 
@@ -84,26 +225,41 @@ if (btnDownload) {
     btnDownload.disabled = true;
     btnDownload.innerHTML = '<i class="ri-loader-2-line animate-spin inline-block text-[16px]"></i> Loading...';
 
-    // 2. Serialize SVG to XML string
+    // Serialize SVG to XML string
+    const isTransparent = checkTransparent && checkTransparent.checked;
+    const bgElement = document.getElementById("bg");
+    if (isTransparent && bgElement) {
+      bgElement.setAttribute("fill", "none");
+    }
+
     const serializer = new XMLSerializer();
     const svgString = serializer.serializeToString(svgElement);
 
-    // 3. Create blob URL for the SVG
+    if (isTransparent && bgElement) {
+      bgElement.setAttribute("fill", "white");
+    }
+
+    // Create blob URL for the SVG
     const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
     const svgUrl = URL.createObjectURL(svgBlob);
 
-    // 4. Create an Image to load the SVG
+    // Create an Image to load the SVG
     const img = new Image();
     img.onload = () => {
-      // 5. Create canvas and context
+      // Create canvas and context
       const canvas = document.createElement("canvas");
       canvas.width = targetWidth;
       canvas.height = targetHeight;
       const ctx = canvas.getContext("2d");
 
-      // 6. Fill background with white
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, targetWidth, targetHeight);
+      // Fill background with white if not transparent
+      const isTransparent = checkTransparent && checkTransparent.checked;
+      if (!isTransparent) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+      } else {
+        ctx.clearRect(0, 0, targetWidth, targetHeight);
+      }
 
       // 7. Calculate centered source dimensions
       const viewBox = svgElement.getAttribute("viewBox").split(" ").map(Number);
