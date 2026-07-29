@@ -23,6 +23,8 @@ const panelAdvanced = document.getElementById("panel-advanced");
 const iconAdvancedArrow = document.getElementById("icon-advanced-arrow");
 const sliderMinBreak = document.getElementById("slider-min-break");
 const labelSliderVal = document.getElementById("label-slider-val");
+const sliderBlurPower = document.getElementById("slider-blur-power");
+const labelBlurVal = document.getElementById("label-blur-val");
 const checkDisableBreak = document.getElementById("check-disable-break");
 
 if (btnDownloadFont) {
@@ -57,7 +59,9 @@ function update() {
   const minBreak = sliderMinBreak ? parseInt(sliderMinBreak.value, 10) : 5;
   const maxChars = disableBreak ? 999999 : minBreak;
 
-  decoy(hiddenText, decoyText, maxChars);
+  const blurPower = sliderBlurPower ? parseFloat(sliderBlurPower.value) : 2.8;
+
+  decoy(hiddenText, decoyText, maxChars, 64, blurPower);
 }
 
 if (inputHidden && inputDecoy) {
@@ -82,6 +86,14 @@ if (sliderMinBreak && labelSliderVal) {
   sliderMinBreak.addEventListener("input", () => {
     const val = sliderMinBreak.value;
     labelSliderVal.textContent = val === "5" ? `${val} (default)` : val;
+    update();
+  });
+}
+
+if (sliderBlurPower && labelBlurVal) {
+  sliderBlurPower.addEventListener("input", () => {
+    const val = parseFloat(sliderBlurPower.value).toFixed(1);
+    labelBlurVal.textContent = val === "2.8" ? "2.8 (default)" : val;
     update();
   });
 }

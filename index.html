@@ -132,6 +132,23 @@
           />
         </div>
 
+        <!-- Blur Power Slider -->
+        <div class="flex flex-col gap-1">
+          <div class="flex justify-between items-center text-xs text-gray-600">
+            <label for="slider-blur-power" class="font-medium">Blur Power</label>
+            <span id="label-blur-val" class="font-mono text-gray-800 font-semibold">2.8 (default)</span>
+          </div>
+          <input 
+            type="range" 
+            id="slider-blur-power" 
+            min="0.5" 
+            max="10" 
+            step="0.1" 
+            value="2.8" 
+            class="w-full accent-blue-600 cursor-pointer"
+          />
+        </div>
+
         <!-- Disable Line Break Checkbox -->
         <div class="flex items-center gap-2">
           <input 

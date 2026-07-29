@@ -1,4 +1,4 @@
-export default function decoy(text1, text2, maxChars = 30, fontSize = 64) {
+export default function decoy(text1, text2, maxChars = 30, fontSize = 64, blurPower = 2.8) {
   let hidden = text1.toUpperCase().trim().replace(/[ \t\r]+/g, " ");
   let decoy = text2.toUpperCase().trim().replace(/[ \t\r]+/g, " ");
 
@@ -29,7 +29,7 @@ export default function decoy(text1, text2, maxChars = 30, fontSize = 64) {
     return result;
   }
 
-  // Wrap text supporting explicit newlines (\n)
+  // Wrap text supporting explicit newlines (\n) without force-breaking single words
   function wrapText(text, maxChars) {
     const explicitLines = text.split("\n");
     const finalLines = [];
@@ -44,19 +44,11 @@ export default function decoy(text1, text2, maxChars = 30, fontSize = 64) {
 
       for (const word of words) {
         if (!word) continue;
-        if (word.length > maxChars) {
-          if (currentLine) {
-            finalLines.push(currentLine);
-            currentLine = "";
-          }
-          let temp = word;
-          while (temp.length > maxChars) {
-            finalLines.push(temp.substring(0, maxChars));
-            temp = temp.substring(maxChars);
-          }
-          currentLine = temp;
-        } else if (currentLine.length + word.length + (currentLine ? 1 : 0) <= maxChars) {
-          currentLine += (currentLine ? " " : "") + word;
+
+        if (currentLine === "") {
+          currentLine = word;
+        } else if (currentLine.length + 1 + word.length <= maxChars) {
+          currentLine += " " + word;
         } else {
           finalLines.push(currentLine);
           currentLine = word;
@@ -69,19 +61,7 @@ export default function decoy(text1, text2, maxChars = 30, fontSize = 64) {
     return finalLines;
   }
 
-  // Calculate dynamic maxChars: use the max of the longest word length or 10
-  let calculatedMaxChars = maxChars;
-  if (maxChars === 30) {
-    const words = hidden.split(/[\s\n]+/);
-    let maxWordLength = 0;
-    for (const w of words) {
-      if (w.length > maxWordLength) {
-        maxWordLength = w.length;
-      }
-    }
-    calculatedMaxChars = Math.max(maxWordLength, 10);
-  }
-
+  const calculatedMaxChars = maxChars;
   const hiddenLines = wrapText(hidden, calculatedMaxChars);
   const joinedHidden = hiddenLines.join(" ");
   const fullDecoy = buildDecoy(joinedHidden, decoy);
@@ -114,10 +94,10 @@ export default function decoy(text1, text2, maxChars = 30, fontSize = 64) {
     hiddenText.style.fontSize = `${fontSize}px`;
   }
 
-  // Proportionally scale blur standard deviation
+  // Proportionally scale blur standard deviation based on blurPower parameter
   const blurElement = svg ? svg.querySelector("#feGaussianBlur, feGaussianBlur") : null;
   if (blurElement) {
-    const baseBlur = 2.85;
+    const baseBlur = blurPower;
     const scaledBlur = baseBlur * (fontSize / 64);
     blurElement.setAttribute("stdDeviation", scaledBlur.toFixed(2));
   }
