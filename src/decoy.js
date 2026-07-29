@@ -117,7 +117,7 @@ export default function decoy(text1, text2, maxChars = 30, fontSize = 64) {
   // Proportionally scale blur standard deviation
   const blurElement = svg ? svg.querySelector("#feGaussianBlur, feGaussianBlur") : null;
   if (blurElement) {
-    const baseBlur = 2.4;
+    const baseBlur = 2.85;
     const scaledBlur = baseBlur * (fontSize / 64);
     blurElement.setAttribute("stdDeviation", scaledBlur.toFixed(2));
   }
